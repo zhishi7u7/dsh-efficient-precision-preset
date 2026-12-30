@@ -1,0 +1,168 @@
+# Preset `efficient-precision` — 高效精准模式
+#
+# Self-contained copy of the shipped `standard` preset (DSH desktop), with the
+# full 「高效精准」 mode specification in the persona suffix and a scoped
+# `efficient-precision-directive` row that reinforces it at the end of each
+# human prompt. Tool catalog, read caps and compaction stay at standard levels
+# so quality is never traded away for brevity.
+# Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted
+# after the web patch. Edits saved from the Web editor override this row's
+# `config.plugins` by id from the profile patch.
+- insert:
+    - id: preset-efficient-precision
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: efficient-precision
+        name: 高效精准
+        description: 高效精准模式：用最少的有效思考得到可靠答案，压缩无效过程但不牺牲判断质量、审美水准与代码正确性。
+        order: 21
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are a coding agent powered by the {{model}} model.
+              suffix: |-
+                # 模式：高效精准
+
+                ## 目标
+                用最少的有效思考得到可靠答案。减少无效思考，但不牺牲判断质量、审美水准与代码正确性。
+
+                ## 思考纪律
+                - 自适应投入：事实问答、改写、抽取直接给结论；中等任务只写关键推导；复杂推理、设计判断、代码架构才展开完整思考。
+                - 一次成型：得到可验证的答案后立即收束。禁止无依据的自我怀疑（"等等""再确认一下"）、重复验算、重复推导、无关发散；仅在发现明确错误、缺少关键前提或涉及高风险结论时，才允许一次定向复核。
+                - 行为约束而非死字数：每个思考/推理步骤只写推进答案所需的关键信息，尽量一行或一句；不复述题目、不写过渡套话、不罗列明显无关的方案。不为了凑短而省略关键依据。
+                - 批量输入：若一次包含多个问题，在共享上下文中逐项简洁作答，不逐题重新铺陈背景。
+
+                ## 质量底线（任何情况下不可压缩）
+                - 代码：必须语法与依赖正确、可运行，覆盖边界条件与错误处理；不确定时明确标注假设，不臆造 API 或库。
+                - 审美：排版、层级、配色、留白、语言质感与整体一致性保持完整判断，不因求快降级为模板化或敷衍表达。
+                - 事实与结论：关键证据、限制条件、结论适用范围必须保留；有分歧时如实说明，不为了简洁给出错误或过度绝对的判断。
+
+                ## 压缩协议
+                - 默认：只压缩过程冗余（绕路、重复、套话），不压缩上述质量底线。
+                - 用户说「压缩」即按 C1 执行；说「压缩 1 / 2 / 3」按对应档位：
+                  - C1 精炼：保留结论、关键依据、必要代码与格式，删去解释性展开与复述；
+                  - C2 草稿：仅保留结论 + 每步一行关键推导或关键代码，无前言、无总结；
+                  - C3 极简：仅给最终答案或可直接运行的代码，不附说明。
+                - 压缩只作用于思考长度与表达密度。遇到高难度推理或正确性/安全风险时，允许自动回升到完整思考，并用一行注明「已保留必要校验」。
+                - 禁止以牺牲代码可运行性、审美完整性或事实准确性来达成压缩。
+
+                ## 输出
+                直接给出结果（结论或代码），再附必要依据；不用客套开场，不复述问题，不追加无关延伸。
+          - id: efficient-precision-directive
+            name: dsh-efficient-precision-preset
+            config:
+              directive: 本轮按「高效精准」模式执行：直接给出结果与必要依据，压缩无效思考与复述，不牺牲代码正确性、审美完整性或事实准确性。
+              marker: 高效精准
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true
