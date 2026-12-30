@@ -6,6 +6,19 @@
 
 ![高效精准模式界面与效果示意](docs/preview.png)
 
+## 设计依据与参考论文
+
+本模式把「高效推理」研究中的共识整理为可执行的提示词约定，并非对某一篇论文的逐条复刻。主要参考以下 6 篇论文：
+
+| 论文 | 核心结论 | 对应到本模式的约定 |
+| --- | --- | --- |
+| [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903)（Wei 等，NeurIPS 2022） | 生成中间推理步骤能显著提升复杂任务表现 | **质量底线**：必要推理与关键依据不可压缩，只压过程冗余 |
+| [The Impact of Reasoning Step Length on Large Language Models](https://arxiv.org/abs/2401.04925)（Jin 等，Findings of ACL 2024） | 推理步数的收益取决于任务难度：简单任务所需步骤少，复杂任务需要更长推理序列 | **自适应投入**：事实问答直给结论，复杂推理才展开完整思考；遇高难度或正确性风险时自动回升 |
+| [s1: Simple test-time scaling](https://arxiv.org/abs/2501.19393)（Muennighoff 等，2025） | 用 budget forcing 强制终止或延长思考过程，可显式控制测试时计算量 | **压缩协议**：「压缩 / 压缩 1 / 2 / 3」按 C1–C3 档位控制输出长度 |
+| [CoT-Valve: Length-Compressible Chain-of-Thought Tuning](https://arxiv.org/abs/2502.09601)（Ma 等，ACL 2025） | 同一模型可按任务难度弹性压缩推理链；GSM8K 上推理链从 741 降至 225 token，准确率仅从 95.07% 变为 94.92% | **一次成型**：压缩冗余 steps 而不牺牲质量，简单任务少步、难题保留足够步数 |
+| [TokenSkip: Controllable Chain-of-Thought Compression in LLMs](https://arxiv.org/abs/2502.12067)（Xia 等，EMNLP 2025） | CoT 中 token 对推理的贡献不均，跳过低重要 token 可减少 40% 推理 token，性能下降不到 0.4% | **行为约束而非死字数**：删去复述、套话与绕路，保留推进答案所需的关键信息 |
+| [Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models](https://arxiv.org/abs/2503.16419)（Sui 等，TMLR 2025） | 系统梳理「过度思考」现象，并将输入提示层面的长度控制列为高效推理的重要方向 | **总体框架**：以提示词约定而非改模型、改计费的方式实现高效推理 |
+
 ## 它做了什么
 
 - **完整模式规范**：预设的 `persona.suffix` 完整写入「目标 / 思考纪律 / 质量底线 / 压缩协议 / 输出」五节，包含「压缩 / 压缩 1 / 2 / 3」档位与「已保留必要校验」回升规则。
