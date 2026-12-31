@@ -54,6 +54,10 @@
             config:
               directive: 本轮按「高效精准」模式执行：直接给出结果与必要依据，压缩无效思考与复述，不牺牲代码正确性、审美完整性或事实准确性。
               marker: 高效精准
+          - id: efficient-precision-auto-compact
+            name: dsh-efficient-precision-preset/auto-compact
+            config:
+              every: 3
           - id: progress-updates
             name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions

@@ -23,6 +23,7 @@
 
 - **完整模式规范**：预设的 `persona.suffix` 完整写入「目标 / 思考纪律 / 质量底线 / 压缩协议 / 输出」五节，包含「压缩 / 压缩 1 / 2 / 3」档位与「已保留必要校验」回升规则。
 - **收尾强化**：`efficient-precision-directive` 行（仅挂载在该预设下）在每一步 `agent/pre-step` 的人类提示词之后追加一条简短的 user 消息，让模型最后读到执行提醒；工具结果步骤不追加；提示词已包含「高效精准」时不重复追加。
+- **每 3 次对话自动压缩**：`efficient-precision-auto-compact` 行统计本预设下每个会话的人类消息数，每满 3 条在 Agent 回到空闲后自动执行官方 `/compact` 命令（走 `ctx.commands.execute` 与官方 `command/run` / `command/done` 生命周期，不直接调用隔离的压缩引擎），计数归零并循环。可通过该行的 `config.every` 调整间隔；压缩失败（如 Agent 忙）记一条警告，不影响对话。仅对本预设生效，且只在本预设内存在 `/compact` 命令时执行。
 - **完整工具面**：基于内置 `standard` 预设复制，保留全部工具、读取上限与压缩配置，不因求快砍掉检索、子代理、todo 或 skill 能力。
 - **只作用于本预设**：不向其他预设（standard / minimal / ptc / frugal）注入任何指令，切换回其他模式即完全恢复默认行为。
 
@@ -52,6 +53,7 @@ dsh plugin --profile desktop add file:"<本仓库本地路径>"
 
 - 想改模式正文：编辑 `cordis.patch.yml` 中 `persona.config.suffix`。
 - 想改追加的收尾提醒：编辑 `cordis.patch.yml` 中 `efficient-precision-directive` 行的 `config.directive` 与 `config.marker`，或 `index.js` 中的 `DIRECTIVE` / `MARKER` 默认值。
+- 想改自动压缩间隔：编辑 `cordis.patch.yml` 中 `efficient-precision-auto-compact` 行的 `config.every`（默认 `3`，正整数）；实现见 [auto-compact.js](auto-compact.js)。
 - 想让所有预设都带上该提醒：把 `efficient-precision-directive` 行再复制一份到组合包顶层（参考 `frugal-preset` 的全局 entry 做法），并保留 marker 去重。
 
 ## 说明与限制
